@@ -398,7 +398,7 @@ function gunUpdate(dt,now,spr){const w=cw;if(!w.vm)return;garante(w);
     bx=Math.cos(bobT*.5)*.0095*am*(1+co*1.6),by=-Math.abs(Math.sin(bobT*.5))*.011*am*(1+co*1.3),re=.0022*L+.0004,ar=(py>.05?lim(vy*.004,-.03,.03):0);
   gun.position.set(h[0]*L+bx+Math.sin(t*.9)*re+balX*.6*(L*.8+.2)+POS.px+MIS.px-co*.05,h[1]*L-w.sy*A+by+Math.sin(t*1.7)*re+balY*.45*(L*.8+.2)-ar-pouso*.05+POS.py+MIS.py-sq*.3-co*.02,h[2]*L+w.adz*A+mo.z+POS.pz+MIS.pz+co*.05);
   gun.rotation.set(mo.x+balY*.9*(L*.75+.25)+Math.sin(t*1.7+.6)*.004*L-by*.8+POS.rx+MIS.rx-sq*.75-co*.28+pouso*.12,mo.y+balX*1.3*(L*.75+.25)+bx*.9+POS.ry+MIS.ry+co*.62+sq*.25,mo.r-balX*1.6*L+Math.cos(bobT*.5)*.018*am+POS.rz+MIS.rz+co*.16-sq*.35);
-  poePecas(w);gun.visible=!sc;
+  poePecas(w);gun.mostra=!sc;
   // tremor da câmera (só visual, some sozinho)
   if(treme>.001){const k=treme*treme*.05+treme*.004;cam.rotation.x+=Math.sin(now*.061)*k;cam.rotation.y+=Math.sin(now*.053+1)*k;cam.rotation.z+=Math.sin(now*.047+2)*k*1.2;treme*=Math.max(0,1-dt*5.5)}cam.rotation.x+=pouso*-.018;cam.rotation.z-=balX*.05;
   if(sc){cam.rotation.x+=Math.sin(t*1.1)*.0011+Math.sin(t*2.7)*.0004;cam.rotation.y+=Math.sin(t*.8+1)*.0014}

@@ -17,9 +17,10 @@ const T_=G0?512:1024,TN=T_/2,PT=G0?256:512,PN=PT/2;let texC,texN,texPC,texPN,tex
 const imgs={};
 const pilha=(s,n)=>{const t=new THREE.DataTexture2DArray(new Uint8Array(s*s*4*n),s,s,n);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min([1,2,8][GFX],R.capabilities.getMaxAnisotropy());t.unpackAlignment=4;
  t.onUpdate=()=>{t.image={data:null,width:s,height:s,depth:n};t.onUpdate=null};return t};
-const px=(im,x,y,w,h,s)=>{const c=cvs(s,s,g=>{g.drawImage(im,x,y,w,h,0,0,s,s)});return c.getContext('2d').getImageData(0,0,s,s).data};
+const pxC={}; // tela reaproveitada na memória do processador: ler pixels de uma tela na placa de vídeo é lento
+const px=(im,x,y,w,h,s)=>{const g=pxC[s]||(pxC[s]=(()=>{const c=document.createElement('canvas');c.width=c.height=s;return c.getContext('2d',{willReadFrequently:true})})());g.clearRect(0,0,s,s);g.drawImage(im,x,y,w,h,0,0,s,s);return g.getImageData(0,0,s,s).data};
 // copia para a pilha com a linha 0 embaixo (convenção do GL)
-const poe=(t,k,d,f)=>{const s=t.image.width,o=t.image.data,b=k*s*s*4;for(let y=0;y<s;y++)for(let x=0,i=(s-1-y)*s*4,j=b+y*s*4;x<s;x++,i+=4,j+=4)f(o,j,d,i)};
+const poe=(t,k,d,f)=>{const s=t.image.width,o=t.image.data,b=k*s*s*4;if(f===rgba){const w=s*4;for(let y=0;y<s;y++){const i=(s-1-y)*w;o.set(d.subarray(i,i+w),b+y*w)}for(let j=b+3,e=b+s*s*4;j<e;j+=4)o[j]=255;return}for(let y=0;y<s;y++)for(let x=0,i=(s-1-y)*s*4,j=b+y*s*4;x<s;x++,i+=4,j+=4)f(o,j,d,i)};
 const rgba=(o,j,d,i)=>{o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2];o[j+3]=255};
 const carrega=(u,k)=>loadTex(DIR+u,{srgb:false,repeat:0}).then(t=>{imgs[k]=t.image});
 onLoad('construções',async()=>{const m=loadModel(DIR+'moveis.glb');await Promise.all([0,1,2,3].map(i=>carrega('cor'+i+'.webp','c'+i)).concat([carrega('rel.webp','rel'),carrega('moveis-cor.webp','pc'),carrega('moveis-rel.webp','pn')]));

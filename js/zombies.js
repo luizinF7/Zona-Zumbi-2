@@ -132,4 +132,4 @@ function zDead(q,u,dt,now,i,d){if(!u.dieS){zDie(q,u);if(u.lY)u.fall=u.lY}u.td+=d
  else if(!u.pool){u.pool=1;window.fxPool&&fxPool(u.o.bones[u.o.T.ix.spine2].getWorldPosition(_za),u.type)}
  if(u.td>16&&!u.sink)u.sink=.001;if(u.sink){u.sink+=dt;q.position.y-=dt*.22;if(u.sink>2.4){S.remove(q);Z.splice(i,1)}}}
 // deixa programas e texturas prontos antes da primeira onda
-onBuild(70,'zumbis',()=>{const gs=[];for(const id in zT){const T=zT[id];R.initTexture&&(R.initTexture(T.mats[0].map),R.initTexture(T.mats[0].normalMap));const o=zBody(id);o.lods.forEach(m=>m.visible=true);S.add(o.g);gs.push(o)}R.compile(S,cam);for(const o of gs){S.remove(o.g);o.lods.forEach((m,l)=>m.visible=l==1)}});
+onBuild(70,'zumbis',()=>{const gs=[];for(const id in zT){const T=zT[id];R.initTexture&&(R.initTexture(T.mats[0].map),R.initTexture(T.mats[0].normalMap));const o=zBody(id);o.lods.forEach(m=>m.visible=true);gs.push(o)}window.ZZ_AQ=()=>{for(const o of gs)S.add(o.g);return()=>{for(const o of gs){S.remove(o.g);o.lods.forEach((m,l)=>m.visible=l==1)}}}});

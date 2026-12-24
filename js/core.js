@@ -11,6 +11,8 @@ const GFX=CFG.gfx;
 // resolução interna limitada por orçamento de pixels, para telas grandes não derrubarem o FPS
 const pxBase=()=>Math.min(devicePixelRatio,2,Math.sqrt([.5e6,.72e6,2.1e6][GFX]/Math.max(1,innerWidth*innerHeight)));
 const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.setPixelRatio(pxBase());R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+// varyings 'flat' no Direct3D custam uma etapa extra por triângulo; esta convenção evita isso (mesma imagem, pois a face inteira tem o mesmo valor)
+{const e=R.getContext().getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.05,900);cam.rotation.order='YXZ';
 // ganchos: onLoad(nome,async fn) baixa assets; onBuild(ordem,nome,fn) monta o mundo; onUpdate(fn(dt,now)) por quadro; onResize(fn(w,h))
 const _load=[],_build=[],_upd=[],_rsz=[];

@@ -249,8 +249,8 @@ function shadowsFit(now){cam.getWorldDirection(_f);const fl_=Math.hypot(_f.x,_f.
   if(now>farScan){farScan=now+9000;farOff=[];S.traverse(o=>{if(o.castShadow&&o.isMesh&&!o.isInstancedMesh){if(o.isSkinnedMesh){farOff.push(o);return}const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<1.4)farOff.push(o)}})}
   farGo=1}}
 const farList=[sunFar];let shTick=0,farGo=0;
-{const o0=R.shadowMap.render;R.shadowMap.render=function(l,s,c){if(farGo&&s===S){farGo=0;sunFar.shadow.needsUpdate=true;const off=farOff.filter(o=>o.castShadow);for(const o of off)o.castShadow=false;const gv=gun.visible,zs=typeof Z=='undefined'?[]:Z,zv=[];gun.visible=false;for(const z of zs){zv.push(z.visible);z.visible=false}
-  o0.call(R.shadowMap,farList,s,c);for(const o of off)o.castShadow=true;gun.visible=gv;zs.forEach((z,i)=>z.visible=zv[i])}o0.call(R.shadowMap,l,s,c)}}
+{const o0=R.shadowMap.render;R.shadowMap.render=function(l,s,c){if(farGo&&s===S){farGo=0;sunFar.shadow.needsUpdate=true;const off=farOff.filter(o=>o.castShadow);for(const o of off)o.castShadow=false;const gv=gun.mostra,zs=typeof Z=='undefined'?[]:Z,zv=[];gun.mostra=false;for(const z of zs){zv.push(z.visible);z.visible=false}
+  o0.call(R.shadowMap,farList,s,c);for(const o of off)o.castShadow=true;gun.mostra=gv;zs.forEach((z,i)=>z.visible=zv[i])}o0.call(R.shadowMap,l,s,c)}}
 
 // ===== reflexos / luz ambiente: PMREM do próprio céu, feito aos pedaços e copiado para uma textura fixa (nenhum material recompila) =====
 const envS=new THREE.Scene();envS.background={};

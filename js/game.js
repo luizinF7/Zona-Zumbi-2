@@ -37,7 +37,7 @@ document.addEventListener('pointerlockerror',()=>{noLock=1;cv.style.cursor='none
 $('go').onclick=()=>{try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{noLock=1;cv.style.cursor='none'})}catch(e){noLock=1;cv.style.cursor='none'}if(playing&&paused){paused=0;$('mn').style.display='none'}else start()};
 // loop
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;gun.visible=playing;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;gun.mostra=playing;
   dayUpdate(dt,now);skyFollow();
   const f={x:-Math.sin(yaw),z:-Math.cos(yaw)},r={x:Math.cos(yaw),z:-Math.sin(yaw)};
   if(playing&&!paused){
@@ -62,9 +62,24 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   fxUpdate(dt,now);_upd.forEach(f=>f(dt,now));renderFrame(dt,now)}
 // carregamento: baixa os assets, monta o mundo por etapas e só então libera o jogo
 let zzReady=0;
+// prepara todos os shaders antes do primeiro quadro: primeiro manda compilar tudo em paralelo (sem esperar um por um),
+// depois refaz os programas já com o resultado pronto no cache do navegador
+async function aquece(){R.debug.checkShaderErrors=false;dayUpdate(0,performance.now());skyFollow();if(!envRT)envInit();
+ const tira=window.ZZ_AQ?ZZ_AQ():null,arm=W.filter(w=>w.vm&&!w.vm.parent).map(w=>w.vm);arm.forEach(v=>S.add(v));
+ if(GFX){if(!rtS)ppSize();R.setRenderTarget(rtS)}
+ try{const gl=R.getContext(),k=gl.getExtension('KHR_parallel_shader_compile');
+  if(k){const o=gl.getProgramParameter,ps=new Set(),lk=gl.linkProgram;gl.linkProgram=function(p){ps.add(p);return lk.call(gl,p)};gl.getProgramParameter=function(p,q){return q===gl.ACTIVE_UNIFORMS||q===gl.ACTIVE_ATTRIBUTES?0:o.call(gl,p,q)};
+   try{R.compile(S,cam)}finally{gl.linkProgram=lk;gl.getProgramParameter=o}
+   const t=performance.now();while(performance.now()-t<60000){let f=0;for(const p of ps)if(!gl.isProgram(p)||o.call(gl,p,k.COMPLETION_STATUS_KHR))f++;$('ldt').textContent='Preparando a imagem: '+f+' de '+ps.size;if(f>=ps.size)break;await new Promise(r=>setTimeout(r,60))}
+   ZZ_T.programas=ps.size;const ms=new Set();S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>ms.add(m))});ms.forEach(m=>m.dispose())}
+  R.compile(S,cam)}finally{R.setRenderTarget(null);arm.forEach(v=>S.remove(v));if(tira)tira()}}
 async function boot(){const bar=$('ldb'),txt=$('ldt'),tot=_load.length+_build.length;let d=0;const st=t=>{bar.style.width=Math.round(d/tot*100)+'%';txt.textContent=t};
- st('Baixando arquivos');await Promise.all(_load.map(l=>l.f().catch(e=>console.error('CARREGAR '+l.n,e)).then(()=>{d++;st('Baixando: '+l.n)})));
- _build.sort((a,b)=>a.o-b.o);for(const b of _build){st('Montando: '+b.n);await new Promise(r=>setTimeout(r,16));try{await b.f()}catch(e){console.error('MONTAR '+b.n,e)}d++}
- rs();st('Preparando a imagem');try{R.compile(S,cam)}catch(e){}await new Promise(r=>setTimeout(r,16));last=performance.now();frame(last);$('ld').classList.add('fim');setTimeout(()=>$('ld').remove(),700);zzReady=1;window.ZZ_READY=1}
+ st('Baixando arquivos');const _t0=performance.now();await Promise.all(_load.map(l=>l.f().catch(e=>console.error('CARREGAR '+l.n,e)).then(()=>{d++;st('Baixando: '+l.n)})));
+ window.ZZ_T={baixar:Math.round(performance.now()-_t0)};_build.sort((a,b)=>a.o-b.o);for(const b of _build){st('Montando: '+b.n);await new Promise(r=>setTimeout(r,16));const _t=performance.now();try{await b.f()}catch(e){console.error('MONTAR '+b.n,e)}d++;(window.ZZ_T=window.ZZ_T||{})[b.n]=Math.round(performance.now()-_t)}
+ rs();st('Preparando a imagem');
+ // caixas invisíveis de colisão de tiro são fixas: saem da cena (o raio usa a lista solid), poupando o processador a cada quadro
+ S.updateMatrixWorld(true);for(const m of solid)if(m.parent===S&&!m.visible&&!m.children.length){S.remove(m);m.matrixAutoUpdate=false}
+ for(const o of S.children)if((o.isMesh||o.isInstancedMesh)&&!o.children.length&&/^(chao|estrada|longe|ponte)/.test(o.name)){o.updateMatrix();o.matrixAutoUpdate=false}
+const _tp=performance.now();try{await aquece()}catch(e){console.error('AQUECER',e)}ZZ_T.shaders=Math.round(performance.now()-_tp);await new Promise(r=>setTimeout(r,16));last=performance.now();frame(last);ZZ_T.primeiroQuadro=Math.round(performance.now()-last);$('ld').classList.add('fim');setTimeout(()=>$('ld').remove(),700);zzReady=1;window.ZZ_READY=1}
 boot();
 
