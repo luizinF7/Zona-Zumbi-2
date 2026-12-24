@@ -25,9 +25,13 @@ const cast=(g)=>g.traverse(o=>{o.castShadow=true});
 const b64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
 // carregadores (sempre use estes, nunca fetch direto)
 let _bytes=0;
-const loadTex=(url,o={})=>new Promise((ok,no)=>new THREE.TextureLoader().load(url,t=>{t.encoding=o.srgb?THREE.sRGBEncoding:THREE.LinearEncoding;if(o.repeat!==0){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.setScalar(o.repeat||1)}t.anisotropy=Math.min([2,4,8][GFX],R.capabilities.getMaxAnisotropy());ok(t)},undefined,()=>no(Error('textura '+url))));
+// na versão do link os assets vêm agrupados em .json (window.PACOTES); no repositório são arquivos comuns
+const _pac=window.PACOTES?Promise.all(PACOTES.map(p=>fetch(p).then(r=>{if(!r.ok)throw Error('pacote '+p);return r.json()}))).then(l=>Object.assign({},...l)):null;
+const pacBuf=async url=>{const m=_pac&&await _pac;return m&&m[url]?b64(m[url]):null};
+const loadTex=async(url,o={})=>{const b=await pacBuf(url);return _loadTex(b?URL.createObjectURL(new Blob([b],{type:'image/'+url.split('.').pop().replace('jpg','jpeg')})):url,o)};
+const _loadTex=(url,o)=>new Promise((ok,no)=>new THREE.TextureLoader().load(url,t=>{t.encoding=o.srgb?THREE.sRGBEncoding:THREE.LinearEncoding;if(o.repeat!==0){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.setScalar(o.repeat||1)}t.anisotropy=Math.min([2,4,8][GFX],R.capabilities.getMaxAnisotropy());ok(t)},undefined,()=>no(Error('textura '+url))));
 const _models={};
-const loadModel=url=>_models[url]||(_models[url]=new Promise((ok,no)=>{const l=new THREE.GLTFLoader();l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);p.textureLoader.setCrossOrigin('anonymous');return{name:'zz_img'}});l.load(url,ok,undefined,e=>no(Error('modelo '+url+' '+(e&&e.message||e))))}));
+const loadModel=url=>_models[url]||(_models[url]=new Promise((ok,no)=>{const l=new THREE.GLTFLoader();l.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);p.textureLoader.setCrossOrigin('anonymous');return{name:'zz_img'}});const er=e=>no(Error('modelo '+url+' '+(e&&e.message||e)));pacBuf(url).then(b=>b?l.parse(b,'',ok,er):l.load(url,ok,undefined,er)).catch(er)}));
 // colisão: obs={x,z,w,d,h?,r?,y?}: meia-largura w, meia-profundidade d, h altura a partir do chão, r rotação em Y, y0 base livre (vão embaixo)
 const _cell=8,_grid=new Map();let _gn=0;
 function _gridAdd(o){const e=o.r?Math.hypot(o.w,o.d):0,hw=(e||o.w)+1.5,hd=(e||o.d)+1.5;for(let a=Math.floor((o.x-hw)/_cell);a<=Math.floor((o.x+hw)/_cell);a++)for(let b=Math.floor((o.z-hd)/_cell);b<=Math.floor((o.z+hd)/_cell);b++){const k=a*4096+b;let q=_grid.get(k);q||_grid.set(k,q=[]);q.push(o)}}
