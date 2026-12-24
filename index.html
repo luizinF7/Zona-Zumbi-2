@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Zona Zumbi</title>
+<meta name="claude:search" content="Jogo de tiro em primeira pessoa em 3D contra ondas de zumbis, em português. A pessoa explora um mapa aberto com cidade, floresta, neve, pântano e deserto, troca de armas e sobrevive às ondas. Também: FPS de zumbi, survival shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="ld"><h1>ZONA ZUMBI</h1><div id="ldw"><div id="ldb"></div></div><p id="ldt">Carregando</p></div>
+<canvas id="c"></canvas><div id="fl"></div><div id="vg"></div>
+<div class="hud" id="tl"><div id="wv">Onda 1</div><div id="st">Abates 0 · 0 pts</div></div>
+<div class="hud" id="hb"><div class="lb">SAÚDE</div><div id="hpb"><div id="hp"></div></div></div>
+<canvas class="hud" id="mm" width="150" height="150"></canvas>
+<div class="hud" id="am">30<small>AK-47</small></div>
+<div class="hud" id="cr"></div><div class="hud" id="hm">✕</div><div class="hud" id="bn"></div>
+<div class="hud" id="wb"></div><div class="hud" id="pk"></div><div id="sc"></div><div class="hud" id="hint">WASD / SETAS mover · MOUSE olhar · BOTÃO ESQUERDO atirar · BOTÃO DIREITO mirar · 1-0 / RODA trocar arma · E pegar · R recarregar · SHIFT correr · ESPAÇO pular (janelas!) · ESC pausa</div>
+<div id="mn"><div class="mv" id="mv"><h1 id="tt">ZONA ZUMBI</h1><p id="ms"><b>W A S D</b> ou <b>setas</b> para mover, <b>mouse</b> para olhar, <b>botão esquerdo</b> atira, <b>botão direito</b> mira, <b>1-0</b> ou <b>roda</b> trocam de arma, <b>E</b> pega armas largadas, <b>R</b> recarrega, <b>Shift</b> corre, <b>Espaço</b> pula, <b>Esc</b> pausa. Pegue os kits verdes.</p><button id="go">JOGAR</button><button id="cfb">CONFIGURAÇÕES</button></div>
+<div class="cf" id="cf"><h2>CONFIGURAÇÕES</h2>
+<div class="sr"><div class="rw"><span>SENSIBILIDADE DO MOUSE</span><output id="mso">100%</output></div><small>Velocidade com que a câmera gira ao mexer o mouse. 100% = padrão do jogo.</small><input type="range" id="msl" min="20" max="300" step="5" value="100"></div>
+<div class="sr"><div class="rw"><span>VELOCIDADE DO PERSONAGEM</span><output id="mvo">100%</output></div><small>Velocidade ao andar e correr. 100% = padrão do jogo.</small><input type="range" id="mvl" min="50" max="200" step="5" value="100"></div>
+<div class="sr"><div class="rw"><span>TEMA / HORÁRIO</span></div><small>Automático passa rápido por amanhecer, dia, entardecer e noite. Ou escolha um tema fixo.</small><div class="tb" id="tb"><button data-t="0">AUTOMÁTICO</button><button data-t="1">AMANHECER</button><button data-t="2">DIA</button><button data-t="3">ENTARDECER</button><button data-t="4">NOITE</button></div></div>
+<div class="sr"><div class="rw"><span>DURAÇÃO DO DIA</span><output id="cyo">3:00</output></div><small>Tempo para um dia completo passar (modo Automático). Menos = noite chega mais rápido.</small><input type="range" id="cyl" min="60" max="600" step="15" value="180"></div>
+<div class="sr"><div class="rw"><span>QUALIDADE GRÁFICA</span></div><small>Trocar reinicia o jogo. Use Baixa se estiver travando.</small><div class="tb" id="gb"><button data-g="0">BAIXA</button><button data-g="1">MÉDIA</button><button data-g="2">ALTA</button></div></div>
+<details class="sr" id="crd"><summary>CRÉDITOS</summary><small>Modelos CC BY 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/">licença</a>), modificados para o jogo, do Sketchfab. Carros: Daniel Zhabotinsky. Ônibus e trator: alban. Blindado: lauwersmathias. Helicóptero: artfletch. Armas: Comrade1280, Michael Karel, Billy Jackman, SINNIK, tris.blend, DJMaesen, Andrewbezg, Leo_Newman. Luvas: bobeer. Demais modelos, texturas e sons CC0: Poly Haven, ambientCG, MakeHuman, Mesh2Motion, Free Firearm Sound Library, Meta Open Sound. Motor gráfico: three.js (MIT). Lista completa com links nos arquivos CREDITOS.md do projeto.</small></details>
+<div class="cb"><button id="cfr">RESTAURAR PADRÃO</button><button id="cfv">VOLTAR</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SSAOShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/SimplexNoise.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="js/core.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/player.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/data/nature.js"></script>
+<script src="js/vegetation.js"></script>
+<script src="js/data/veiculos-civis.js"></script>
+<script src="js/data/veiculos-pesados.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/data/zombie.js"></script>
+<script src="js/zombies.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/data/guns.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/weaponfx.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/game.js"></script>
+</body></html>
